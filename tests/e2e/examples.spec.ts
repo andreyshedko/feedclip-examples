@@ -157,6 +157,17 @@ test("Cloud example uploads, renders its result, and deletes the submission", as
   expect(copiedMarkdown).toContain("No visual markers were added");
   expect(copiedMarkdown).toContain("## Privacy note");
   expect(copiedMarkdown).not.toContain("e2e-token");
+  await page.getByRole("button", { name: "Copy QA checklist" }).click();
+  const copiedChecklist = await page.evaluate(() =>
+    (globalThis as typeof globalThis & { __copiedMarkdown?: string }).__copiedMarkdown
+  );
+  expect(copiedChecklist).toContain("Reproduce: Open the React Cloud demo");
+  expect(copiedChecklist).toContain("Watch the uploaded recording");
+  expect(copiedChecklist).toContain("Confirm whether a visual marker is needed");
+  expect(copiedChecklist).toContain("Confirm impact, reproducibility, priority, and engineering owner");
+  expect(copiedChecklist).toContain("FeedClip ID cloud-e2e");
+  expect(copiedChecklist).toContain("Verify environment:");
+  expect(copiedChecklist).not.toContain("e2e-token");
   await page.getByRole("button", { name: "Delete my demo submission" }).click();
   await expect(page.getByText("Submission deleted from the Cloud demo.")).toBeVisible();
 });
