@@ -12,6 +12,115 @@ export type CloudSubmissionAccess = {
   token: string;
 };
 
+const formatBytes = (size: number): string =>
+  size < 1024
+    ? `${size} B`
+    : size < 1024 * 1024
+      ? `${(size / 1024).toFixed(1)} KB`
+      : `${(size / 1024 / 1024).toFixed(1)} MB`;
+
+const evidenceLine = (label: string, file?: File): string | undefined =>
+  file
+    ? `- **${label}:** ${file.name || "unnamed file"} (${file.type || "unknown media type"}, ${formatBytes(file.size)})`
+    : undefined;
+
+export const buildSampleIssueMarkdown = (
+  submission: FeedbackSubmission,
+  receipt: FeedbackReceipt
+): string => {
+  const customerReport =
+    submission.description.trim() ||
+    "The public Cloud demo uploaded a recording successfully.";
+  const viewport = submission.context.viewport;
+  const evidence = [
+    evidenceLine("Video", submission.video),
+    evidenceLine("Screenshot", submission.screenshot),
+    evidenceLine("Thumbnail", submission.thumbnail),
+  ].filter((line): line is string => Boolean(line));
+  const visualNotes = submission.visualNotes?.map(
+    (note, index) =>
+      `${index + 1}. Marker ${index + 1} — ${Math.round(note.x * 100)}% × ${Math.round(note.y * 100)}%${note.label ? ` — ${note.label}` : ""}`
+  ) ?? [];
+  const source =
+    typeof submission.customContext?.source === "string"
+      ? submission.customContext.source
+      : "react-cloud-demo";
+  const plan =
+    typeof submission.customContext?.plan === "string"
+      ? submission.customContext.plan
+      : "cloud";
+
+  return [
+    "# Sample Cloud issue export",
+    "",
+    "> OpenAI analysis is disabled for the public demo. This deterministic sample shows the structure a production Cloud report can provide without exposing a real AI result.",
+    "",
+    "## Customer report",
+    customerReport,
+    "",
+    "## Triage",
+    `- **Category:** ${submission.kind}`,
+    "- **Priority:** medium",
+    "- **Sentiment:** neutral",
+    "- **Impact:** degrades_workflow",
+    "- **Reproducibility:** unknown",
+    "- **Suggested owner:** product-engineering",
+    "",
+    "## Reproduction steps",
+    "1. Open the React Cloud demo.",
+    "2. Record the affected browser flow.",
+    "3. Add the customer report and any visual markers.",
+    "4. Upload the submission to the private demo bucket.",
+    "5. Review the recording and environment below.",
+    "",
+    "## Expected behavior",
+    "Production Cloud projects process the recording and return a private, issue-ready report with AI-assisted analysis.",
+    "",
+    "## Actual behavior",
+    "The public demo keeps OpenAI disabled and returns this safe deterministic sample after the upload succeeds.",
+    "",
+    "## Recommended next actions",
+    "- [ ] Watch the uploaded recording from beginning to end.",
+    "- [ ] Reproduce the flow using the same URL, browser context, viewport, language, and timezone.",
+    "- [ ] Review every visual marker against the attached frame.",
+    "- [ ] Confirm impact, reproducibility, and engineering owner.",
+    "- [ ] Replace the sample expected/actual behavior with the customer's exact outcome.",
+    "- [ ] Create or link the tracker issue and include the FeedClip submission ID.",
+    "",
+    "## Submission metadata",
+    `- **FeedClip ID:** \`${receipt.feedbackId}\``,
+    `- **Created:** ${submission.createdAt}`,
+    `- **Feedback type:** ${submission.kind}`,
+    `- **Upload status:** ${receipt.status}`,
+    `- **Demo source:** ${source}`,
+    `- **Plan:** ${plan}`,
+    "",
+    "## Environment",
+    `- **Page:** ${submission.context.title || "Untitled page"} — ${submission.context.url}`,
+    `- **User agent:** ${submission.context.userAgent}`,
+    `- **Viewport:** ${viewport.width} × ${viewport.height} @ ${viewport.devicePixelRatio}x`,
+    `- **Language / timezone:** ${submission.context.language} / ${submission.context.timezone}`,
+    ...(submission.context.referrer
+      ? [`- **Referrer:** ${submission.context.referrer}`]
+      : []),
+    "",
+    "## Evidence",
+    ...evidence,
+    "- Private evidence is retained by the public demo for up to 24 hours and is not linked from this copied report.",
+    "",
+    "## Visual notes",
+    ...(visualNotes.length > 0
+      ? visualNotes
+      : ["No visual markers were added to this submission."]),
+    "",
+    "## Suggested labels",
+    "`feedclip-cloud` `demo` `customer-feedback` `needs-triage`",
+    "",
+    "## Privacy note",
+    "This public demo does not expose permanent project credentials, private object keys, or storage URLs in the browser or copied report.",
+  ].join("\n");
+};
+
 const sampleCompletedReceipt = (
   submission: FeedbackSubmission,
   receipt: FeedbackReceipt
@@ -19,38 +128,11 @@ const sampleCompletedReceipt = (
   const summary =
     submission.description.trim() ||
     "The public Cloud demo uploaded a recording successfully.";
-  const issueMarkdown = [
-    "# Sample Cloud issue export",
-    "",
-    "> OpenAI analysis is disabled for the public demo, so this is a safe sample result generated in the example UI.",
-    "",
-    "## Summary",
-    summary,
-    "",
-    "## Priority",
-    "- **Priority:** medium",
-    "- **Category:** bug",
-    "- **Sentiment:** neutral",
-    "",
-    "## Triage",
-    "- **Impact:** degrades_workflow",
-    "- **Reproducibility:** unknown",
-    "- **Suggested owner:** product-engineering",
-    "",
-    "## Suggested next actions",
-    "- [ ] Review the uploaded recording in your private Cloud storage.",
-    "- [ ] Reproduce the reported flow in the same browser context.",
-    "- [ ] Convert this sample report into a real tracker issue in production.",
-    "",
-    "## Reproduction steps",
-    "- Record feedback in the React Cloud demo.",
-    "- Submit it to the private demo bucket.",
-    "- Copy the issue export from the result panel.",
-  ].join("\n");
+  const completedReceipt = { ...receipt, status: "completed" as const };
+  const issueMarkdown = buildSampleIssueMarkdown(submission, completedReceipt);
 
   return {
-    ...receipt,
-    status: "completed",
+    ...completedReceipt,
     analysis: {
       title: "Sample Cloud issue export",
       summary,

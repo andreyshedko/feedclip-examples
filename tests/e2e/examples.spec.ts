@@ -104,6 +104,16 @@ test("Pro example recovers after the license endpoint fails", async ({ page }) =
 });
 
 test("Cloud example uploads, renders its result, and deletes the submission", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText: async (value: string) => {
+          (globalThis as typeof globalThis & { __copiedMarkdown?: string }).__copiedMarkdown = value;
+        },
+      },
+    });
+  });
   const paidLicense = await paidLicensePromise;
   await page.route("https://www.feedclip.dev/api/feedclip/demo-license", (route) =>
     route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(paidLicense) })
@@ -130,6 +140,23 @@ test("Cloud example uploads, renders its result, and deletes the submission", as
 
   await expect(page.getByText("Sample Cloud issue export", { exact: true }).first()).toBeVisible();
   await expect(page.getByText(/Uploaded to the private Cloud demo bucket/)).toBeVisible();
+  await page.getByRole("button", { name: "Copy Markdown" }).click();
+  const copiedMarkdown = await page.evaluate(() =>
+    (globalThis as typeof globalThis & { __copiedMarkdown?: string }).__copiedMarkdown
+  );
+  expect(copiedMarkdown).toContain("## Customer report");
+  expect(copiedMarkdown).toContain("## Submission metadata");
+  expect(copiedMarkdown).toContain("**FeedClip ID:** `cloud-e2e`");
+  expect(copiedMarkdown).toContain("## Expected behavior");
+  expect(copiedMarkdown).toContain("## Actual behavior");
+  expect(copiedMarkdown).toContain("## Environment");
+  expect(copiedMarkdown).toContain("**Viewport:**");
+  expect(copiedMarkdown).toContain("## Evidence");
+  expect(copiedMarkdown).toContain("**Video:**");
+  expect(copiedMarkdown).toContain("## Visual notes");
+  expect(copiedMarkdown).toContain("No visual markers were added");
+  expect(copiedMarkdown).toContain("## Privacy note");
+  expect(copiedMarkdown).not.toContain("e2e-token");
   await page.getByRole("button", { name: "Delete my demo submission" }).click();
   await expect(page.getByText("Submission deleted from the Cloud demo.")).toBeVisible();
 });
