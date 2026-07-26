@@ -24,13 +24,36 @@ const evidenceLine = (label: string, file?: File): string | undefined =>
     ? `- **${label}:** ${file.name || "unnamed file"} (${file.type || "unknown media type"}, ${formatBytes(file.size)})`
     : undefined;
 
+const browserLabel = (userAgent: string): string => {
+  const version = (pattern: RegExp, name: string) => {
+    const value = userAgent.match(pattern)?.[1];
+    return value ? `${name} ${value}` : undefined;
+  };
+  return (
+    version(/Edg\/([\d.]+)/, "Edge") ||
+    version(/Firefox\/([\d.]+)/, "Firefox") ||
+    version(/(?:Chrome|CriOS)\/([\d.]+)/, "Chrome") ||
+    version(/Version\/([\d.]+).*Safari/, "Safari") ||
+    "Unknown browser"
+  );
+};
+
+const operatingSystemLabel = (userAgent: string): string => {
+  if (/Windows NT/.test(userAgent)) return "Windows";
+  if (/Android/.test(userAgent)) return "Android";
+  if (/(iPhone|iPad|iPod)/.test(userAgent)) return "iOS";
+  if (/Mac OS X/.test(userAgent)) return "macOS";
+  if (/Linux/.test(userAgent)) return "Linux";
+  return "Unknown OS";
+};
+
 export const buildSampleIssueMarkdown = (
   submission: FeedbackSubmission,
   receipt: FeedbackReceipt
 ): string => {
   const customerReport =
     submission.description.trim() ||
-    "The public Cloud demo uploaded a recording successfully.";
+    "No written customer report was provided. The public Cloud demo upload completed successfully.";
   const viewport = submission.context.viewport;
   const evidence = [
     evidenceLine("Video", submission.video),
@@ -69,7 +92,7 @@ export const buildSampleIssueMarkdown = (
     "## Reproduction steps",
     "1. Open the React Cloud demo.",
     "2. Record the affected browser flow.",
-    "3. Add the customer report and any visual markers.",
+    "3. Add the customer report and, when useful, visual markers.",
     "4. Upload the submission to the private demo bucket.",
     "5. Review the recording and environment below.",
     "",
@@ -82,7 +105,9 @@ export const buildSampleIssueMarkdown = (
     "## Recommended next actions",
     "- [ ] Watch the uploaded recording from beginning to end.",
     "- [ ] Reproduce the flow using the same URL, browser context, viewport, language, and timezone.",
-    "- [ ] Review every visual marker against the attached frame.",
+    ...(visualNotes.length > 0
+      ? ["- [ ] Review every visual marker against the attached frame."]
+      : ["- [ ] Decide whether a screenshot marker is needed to identify the affected area."]),
     "- [ ] Confirm impact, reproducibility, and engineering owner.",
     "- [ ] Replace the sample expected/actual behavior with the customer's exact outcome.",
     "- [ ] Create or link the tracker issue and include the FeedClip submission ID.",
@@ -127,7 +152,7 @@ const sampleCompletedReceipt = (
 ): FeedbackReceipt => {
   const summary =
     submission.description.trim() ||
-    "The public Cloud demo uploaded a recording successfully.";
+    "No written customer report was provided. The public Cloud demo upload completed successfully.";
   const completedReceipt = { ...receipt, status: "completed" as const };
   const issueMarkdown = buildSampleIssueMarkdown(submission, completedReceipt);
 
@@ -163,7 +188,7 @@ const sampleCompletedReceipt = (
       reproductionSteps: [
         "Open the React Cloud demo",
         "Record the affected browser flow",
-        "Add the customer report and any visual markers",
+        "Add the customer report and, when useful, visual markers",
         "Upload the submission to the private demo bucket",
         "Review the recording and captured environment before creating the tracker issue",
       ],
@@ -176,7 +201,8 @@ const sampleCompletedReceipt = (
       environment: {
         pageUrl: submission.context.url,
         pageTitle: submission.context.title,
-        browser: "Current browser",
+        browser: browserLabel(submission.context.userAgent),
+        operatingSystem: operatingSystemLabel(submission.context.userAgent),
         viewport: submission.context.viewport,
         language: submission.context.language,
         timezone: submission.context.timezone,
