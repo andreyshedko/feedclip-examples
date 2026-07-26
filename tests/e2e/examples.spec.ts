@@ -159,6 +159,7 @@ test("Cloud example uploads, renders its result, and deletes the submission", as
   expect(copiedMarkdown).toContain("## Customer report");
   expect(copiedMarkdown).toContain("## Submission metadata");
   expect(copiedMarkdown).toContain("**FeedClip ID:** `cloud-e2e`");
+  expect(copiedMarkdown).toContain("**Demo source:** react-cloud-demo");
   expect(copiedMarkdown).toContain("## Expected behavior");
   expect(copiedMarkdown).toContain("## Actual behavior");
   expect(copiedMarkdown).toContain("## Environment");
@@ -167,8 +168,17 @@ test("Cloud example uploads, renders its result, and deletes the submission", as
   expect(copiedMarkdown).toContain("**Video:**");
   expect(copiedMarkdown).toContain("## Visual notes");
   expect(copiedMarkdown).toContain("No visual markers were added");
+  expect(copiedMarkdown).toContain("Decide whether a screenshot marker is needed");
+  expect(copiedMarkdown).not.toContain("Review every visual marker");
   expect(copiedMarkdown).toContain("## Privacy note");
   expect(copiedMarkdown).not.toContain("e2e-token");
+  await page.getByRole("button", { name: "Copy compact bug report" }).click();
+  const copiedCompactReport = await page.evaluate(() =>
+    (globalThis as typeof globalThis & { __copiedMarkdown?: string }).__copiedMarkdown
+  );
+  expect(copiedCompactReport).toContain("Add the customer report and, when useful, visual markers");
+  expect(copiedCompactReport).toMatch(/Chrome [\d.]+/);
+  expect(copiedCompactReport).not.toContain("Current browser");
   await page.getByRole("button", { name: "Copy QA checklist" }).click();
   const copiedChecklist = await page.evaluate(() =>
     (globalThis as typeof globalThis & { __copiedMarkdown?: string }).__copiedMarkdown

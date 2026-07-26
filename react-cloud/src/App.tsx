@@ -157,7 +157,7 @@ export default function App() {
               url: "https://www.feedclip.dev/privacy",
               label: "Cloud demo privacy and retention",
             },
-            getContext: () => ({ source: "react-cloud-stackblitz", plan: "cloud" }),
+            getContext: () => ({ source: "react-cloud-demo", plan: "cloud" }),
             onSubmit: submit,
           }}
         />
