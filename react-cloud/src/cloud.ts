@@ -145,20 +145,27 @@ const sampleCompletedReceipt = (
         suggestedOwner: "product-engineering",
       },
       nextActions: [
-        "Review the uploaded recording in private Cloud storage",
-        "Reproduce the reported flow in the same browser context",
-        "Copy the issue export into your tracker",
+        "Watch the uploaded recording from beginning to end",
+        "Reproduce the flow using the captured URL, viewport, language, and timezone",
+        submission.visualNotes?.length
+          ? `Review all ${submission.visualNotes.length} visual markers against the attached frame`
+          : "Confirm whether a visual marker is needed for the reported problem",
+        "Confirm impact, reproducibility, priority, and engineering owner",
+        "Replace the sample expected and actual behavior with the customer's exact outcome",
+        `Create or link the tracker issue and include FeedClip ID ${receipt.feedbackId}`,
       ],
       reproductionSteps: [
-        "Record feedback in the React Cloud demo",
-        "Submit it to the private demo bucket",
-        "Copy the issue export from the result panel",
+        "Open the React Cloud demo",
+        "Record the affected browser flow",
+        "Add the customer report and any visual markers",
+        "Upload the submission to the private demo bucket",
+        "Review the recording and captured environment before creating the tracker issue",
       ],
       expectedBehavior:
-        "Production Cloud projects return AI-generated analysis after processing.",
+        "Production Cloud projects process the recording and return a private, issue-ready report with AI-assisted analysis.",
       actualBehavior:
-        "The public demo keeps OpenAI disabled and shows this safe sample result.",
-      labels: ["feedclip-cloud", "demo"],
+        "The public demo keeps OpenAI disabled and returns a safe deterministic sample after upload.",
+      labels: ["feedclip-cloud", "demo", "customer-feedback", "needs-triage"],
       issueMarkdown,
       environment: {
         pageUrl: submission.context.url,
