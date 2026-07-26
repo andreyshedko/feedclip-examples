@@ -133,6 +133,12 @@ const sampleCompletedReceipt = (
 
   return {
     ...completedReceipt,
+    // Cloud attachment endpoints require an authorization header. A normal
+    // browser link cannot add that header, so exposing receipt URLs here would
+    // create a broken link and encourage credentials in query strings. The
+    // copied report still contains safe attachment metadata; private playback
+    // belongs in the authenticated Cloud Inbox.
+    attachments: undefined,
     analysis: {
       title: "Sample Cloud issue export",
       summary,
