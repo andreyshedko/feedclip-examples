@@ -125,7 +125,17 @@ test("Cloud example uploads, renders its result, and deletes the submission", as
     route.fulfill({
       status: 200,
       contentType: "application/json",
-      body: JSON.stringify({ feedbackId: "cloud-e2e", status: "received" }),
+      body: JSON.stringify({
+        feedbackId: "cloud-e2e",
+        status: "received",
+        attachments: [{
+          kind: "video",
+          fileName: "feedback.webm",
+          mediaType: "video/webm",
+          size: 2048,
+          url: "https://api.feedclip.dev/v1/submissions/cloud-e2e/files/video",
+        }],
+      }),
     })
   );
   await page.route("https://api.feedclip.dev/v1/submissions/cloud-e2e", (route) =>
@@ -140,6 +150,8 @@ test("Cloud example uploads, renders its result, and deletes the submission", as
 
   await expect(page.getByText("Sample Cloud issue export", { exact: true }).first()).toBeVisible();
   await expect(page.getByText(/Uploaded to the private Cloud demo bucket/)).toBeVisible();
+  await expect(page.getByLabel("Private feedback attachments")).toHaveCount(0);
+  await expect(page.locator('a[href*="/v1/submissions/cloud-e2e/files/"]')).toHaveCount(0);
   await page.getByRole("button", { name: "Copy Markdown" }).click();
   const copiedMarkdown = await page.evaluate(() =>
     (globalThis as typeof globalThis & { __copiedMarkdown?: string }).__copiedMarkdown
