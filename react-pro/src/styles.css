@@ -86,6 +86,19 @@ ul {
   padding-left: 1.25rem;
 }
 
+.demo-product { overflow: hidden; border: 1px solid #deded6; border-radius: 1.5rem; background: #fff; box-shadow: 0 1.5rem 4rem rgba(23, 23, 18, 0.1); }
+.demo-product-header, .product-plan { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.demo-product-header { padding: 1rem 1.25rem; border-bottom: 1px solid #ecece6; }
+.demo-product-header span, .product-plan span, .product-hint { color: #7a7a72; font-size: 0.82rem; }
+.demo-product-body { padding: 2rem 1.5rem; }
+.demo-product-body h2 { margin: 0.45rem 0; font-size: 2rem; letter-spacing: -0.04em; }
+.demo-product-body p { margin: 0 0 1.5rem; font-size: 0.95rem; }
+.product-kicker { color: #e74927; font-size: 0.7rem; font-weight: 900; letter-spacing: 0.14em; text-transform: uppercase; }
+.product-plan { padding: 1rem; border-radius: 1rem; background: #f6f5ef; }
+.product-plan div { display: grid; gap: 0.25rem; }
+.product-plan button { border: 0; border-radius: 999px; background: #171712; color: white; cursor: pointer; font: inherit; font-weight: 800; padding: 0.75rem 1rem; }
+.product-hint { margin: 0; padding: 1rem 1.25rem; border-top: 1px solid #ecece6; }
+
 .code-panel { grid-column: 1 / -1; overflow: hidden; border: 1px solid #2e302d; border-radius: 1.25rem; background: #1c1e1b; box-shadow: 0 1.5rem 4rem rgba(23, 23, 18, 0.12); }
 .code-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.25rem 1.5rem; color: #fffaf3; }
 .code-panel-heading h2 { margin: 0.25rem 0 0; font-size: 1.15rem; }

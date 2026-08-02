@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import FeedClip, { type FeedClipLicenseConfig } from "@feedclip/sdk";
+import { FeedClipLauncher, type FeedClipLicenseConfig } from "@feedclip/sdk";
 import "@feedclip/sdk/style.css";
 import {
   deleteCloudSubmission,
@@ -144,23 +144,28 @@ export default function App() {
       </section>
 
       {license && hasConsent ? (
-        <FeedClip
-          config={{
-            locale: "en-US",
-            maxDurationMilliSeconds: 20_000,
-            maxFileSize: 10 * 1024 * 1024,
-            defaultVideoFileExtension: "webm",
-            defaultVideoFileNameStyle: "ISO 8601",
-            license,
-            onLicenseError: setLicenseError,
-            privacyNotice: {
-              url: "https://www.feedclip.dev/privacy",
-              label: "Cloud demo privacy and retention",
-            },
-            getContext: () => ({ source: "react-cloud-demo", plan: "cloud" }),
-            onSubmit: submit,
-          }}
-        />
+        <>
+          <DemoProduct />
+          <FeedClipLauncher
+            label="Report a problem"
+            position="bottom-right"
+            config={{
+              locale: "en-US",
+              maxDurationMilliSeconds: 20_000,
+              maxFileSize: 10 * 1024 * 1024,
+              defaultVideoFileExtension: "webm",
+              defaultVideoFileNameStyle: "ISO 8601",
+              license,
+              onLicenseError: setLicenseError,
+              privacyNotice: {
+                url: "https://www.feedclip.dev/privacy",
+                label: "Cloud demo privacy and retention",
+              },
+              getContext: () => ({ source: "react-cloud-demo", plan: "cloud" }),
+              onSubmit: submit,
+            }}
+          />
+        </>
       ) : (
         <section className="license-panel" aria-live="polite">
           {licenseError ? (
@@ -190,16 +195,36 @@ function CodeSample() {
         <div><span className="code-kicker">Copy this integration</span><h2 id="code-heading">React · Cloud</h2></div>
         <a href="https://www.feedclip.dev/docs" target="_blank" rel="noreferrer">Cloud docs ↗</a>
       </div>
-      <pre><code>{`// Your server exchanges the project key for a short-lived token.
+      <pre><code>{`import { FeedClipLauncher } from "@feedclip/sdk";
+import "@feedclip/sdk/style.css";
+
+// Your server exchanges the project key for a short-lived token.
 const submit = (submission, onProgress) =>
   submitToFeedClipCloud(submission, onProgress);
 
-<FeedClip
+<FeedClipLauncher
+  label="Report a problem"
+  position="bottom-right"
   config={{
     license,
     onSubmit: submit,
   }}
 />`}</code></pre>
+    </section>
+  );
+}
+
+function DemoProduct() {
+  return (
+    <section className="demo-product" aria-label="Example SaaS product">
+      <header className="demo-product-header"><strong>Northstar Billing</strong><span>Workspace settings</span></header>
+      <div className="demo-product-body">
+        <span className="product-kicker">Demo product</span>
+        <h2>Billing overview</h2>
+        <p>Manage your plan, invoices, and payment method.</p>
+        <div className="product-plan"><div><span>Current plan</span><strong>Cloud</strong></div><button type="button">Manage plan</button></div>
+      </div>
+      <p className="product-hint">Use “Report a problem” in the bottom-right corner.</p>
     </section>
   );
 }

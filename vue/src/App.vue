@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import FeedClipVue from "@feedclip/sdk/vue";
+import { FeedClipLauncherVue } from "@feedclip/sdk/vue";
 import { createIndexedDbFeedbackStore } from "@feedclip/sdk";
 import "@feedclip/sdk/style.css";
 
 const isEmbedded = computed(() => typeof window !== "undefined" && window.parent !== window);
-const vueCode = `<script setup lang="ts">\nimport FeedClipVue from "@feedclip/sdk/vue";\nimport "@feedclip/sdk/style.css";\n\nconst config = {\n  onSubmit: saveFeedback,\n};\n<\/script>\n\n<FeedClipVue :config="config" />`;
+const vueCode = `<script setup lang="ts">\nimport { FeedClipLauncherVue } from "@feedclip/sdk/vue";\nimport "@feedclip/sdk/style.css";\n\nconst config = {\n  onSubmit: saveFeedback,\n};\n<\/script>\n\n<FeedClipLauncherVue\n  :config="config"\n  label="Report a problem"\n  position="bottom-right"\n/>`;
 
 const config = {
   locale: "en-US" as const,
@@ -53,7 +53,17 @@ const config = {
       </ul>
     </section>
 
-    <FeedClipVue :config="config" />
+    <section class="demo-product" aria-label="Example SaaS product">
+      <header class="demo-product-header"><strong>Northstar Billing</strong><span>Workspace settings</span></header>
+      <div class="demo-product-body">
+        <span class="product-kicker">Demo product</span>
+        <h2>Billing overview</h2>
+        <p>Manage your plan, invoices, and payment method.</p>
+        <div class="product-plan"><div><span>Current plan</span><strong>Starter</strong></div><button type="button">Upgrade plan</button></div>
+      </div>
+      <p class="product-hint">Use “Report a problem” in the bottom-right corner.</p>
+    </section>
+    <FeedClipLauncherVue :config="config" label="Report a problem" position="bottom-right" />
     <section class="code-panel" aria-labelledby="code-heading">
       <div class="code-panel-heading">
         <div><span class="code-kicker">Copy this integration</span><h2 id="code-heading">Vue 3 · Free SDK</h2></div>
