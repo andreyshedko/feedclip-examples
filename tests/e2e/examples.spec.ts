@@ -53,6 +53,28 @@ const completeRecording = async (page: Page): Promise<void> => {
 };
 
 for (const example of [
+  { url: "http://127.0.0.1:4301", title: "FeedClip Free SDK demo — React" },
+  { url: "http://127.0.0.1:4302", title: "FeedClip Free SDK demo — Vue" },
+  { url: "http://127.0.0.1:4303", title: "FeedClip Free SDK demo — Angular" },
+  { url: "http://127.0.0.1:4304", title: "FeedClip Pro SDK demo — React" },
+  { url: "http://127.0.0.1:4305", title: "FeedClip Cloud demo — React" },
+]) {
+  test(`${example.title} publishes distinct, non-indexable demo metadata`, async ({ page }) => {
+    await page.goto(example.url);
+    await expect(page).toHaveTitle(example.title);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /FeedClip/);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      'content',
+      'noindex, nofollow, noarchive'
+    );
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+      'content',
+      example.title
+    );
+  });
+}
+
+for (const example of [
   { name: "React", url: "http://127.0.0.1:4301", codeHeading: "React · Free SDK" },
   { name: "Vue", url: "http://127.0.0.1:4302", codeHeading: "Vue 3 · Free SDK" },
   { name: "Angular", url: "http://127.0.0.1:4303", codeHeading: "Angular · Free SDK" },
