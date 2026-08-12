@@ -1,4 +1,4 @@
-import FeedClip, { createIndexedDbFeedbackStore } from "@feedclip/sdk";
+import { FeedClipLauncher, createIndexedDbFeedbackStore } from "@feedclip/sdk";
 import "@feedclip/sdk/style.css";
 import EmbeddedPreviewNotice from "./EmbeddedPreviewNotice";
 
@@ -30,7 +30,10 @@ export default function App() {
         </ul>
       </section>
 
-      <FeedClip
+      <DemoProduct />
+      <FeedClipLauncher
+        label="Report a problem"
+        position="bottom-right"
         config={{
           locale: "en-US",
           maxDurationMilliSeconds: 60_000,
@@ -63,10 +66,12 @@ function CodeSample() {
         </div>
         <a href="https://www.npmjs.com/package/@feedclip/sdk" target="_blank" rel="noreferrer">npm package ↗</a>
       </div>
-      <pre><code>{`import FeedClip, { createIndexedDbFeedbackStore } from "@feedclip/sdk";
+      <pre><code>{`import { FeedClipLauncher, createIndexedDbFeedbackStore } from "@feedclip/sdk";
 import "@feedclip/sdk/style.css";
 
-<FeedClip
+<FeedClipLauncher
+  label="Report a problem"
+  position="bottom-right"
   config={{
     maxDurationMilliSeconds: 60_000,
     onSubmit: createIndexedDbFeedbackStore({
@@ -74,6 +79,27 @@ import "@feedclip/sdk/style.css";
     }),
   }}
 />`}</code></pre>
+    </section>
+  );
+}
+
+function DemoProduct() {
+  return (
+    <section className="demo-product" aria-label="Example SaaS product">
+      <header className="demo-product-header">
+        <strong>Northstar Billing</strong>
+        <span>Workspace settings</span>
+      </header>
+      <div className="demo-product-body">
+        <span className="product-kicker">Demo product</span>
+        <h2>Billing overview</h2>
+        <p>Manage your plan, invoices, and payment method.</p>
+        <div className="product-plan">
+          <div><span>Current plan</span><strong>Starter</strong></div>
+          <button type="button">Upgrade plan</button>
+        </div>
+      </div>
+      <p className="product-hint">Use “Report a problem” in the bottom-right corner.</p>
     </section>
   );
 }

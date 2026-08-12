@@ -1,11 +1,11 @@
 import { Component } from "@angular/core";
-import { FeedClipAngularComponent } from "@feedclip/sdk/angular";
+import { FeedClipAngularLauncherComponent } from "@feedclip/sdk/angular";
 import { createIndexedDbFeedbackStore } from "@feedclip/sdk";
 
 @Component({
   selector: "app-root",
   standalone: true,
-  imports: [FeedClipAngularComponent],
+  imports: [FeedClipAngularLauncherComponent],
   template: `
     <main class="demo-shell">
       @if (isEmbedded) {
@@ -34,7 +34,17 @@ import { createIndexedDbFeedbackStore } from "@feedclip/sdk";
         </ul>
       </section>
 
-      <feedclip-widget [config]="config" />
+      <section class="demo-product" aria-label="Example SaaS product">
+        <header class="demo-product-header"><strong>Northstar Billing</strong><span>Workspace settings</span></header>
+        <div class="demo-product-body">
+          <span class="product-kicker">Demo product</span>
+          <h2>Billing overview</h2>
+          <p>Manage your plan, invoices, and payment method.</p>
+          <div class="product-plan"><div><span>Current plan</span><strong>Starter</strong></div><button type="button">Upgrade plan</button></div>
+        </div>
+        <p class="product-hint">Use “Report a problem” in the bottom-right corner.</p>
+      </section>
+      <feedclip-launcher [config]="config" label="Report a problem" position="bottom-right" />
       <section class="code-panel" aria-labelledby="code-heading">
         <div class="code-panel-heading">
           <div><span class="code-kicker">Copy this integration</span><h2 id="code-heading">Angular · Free SDK</h2></div>
@@ -47,7 +57,7 @@ import { createIndexedDbFeedbackStore } from "@feedclip/sdk";
 })
 export class AppComponent {
   readonly isEmbedded = typeof window !== "undefined" && window.parent !== window;
-  readonly angularCode = `import { FeedClipAngularComponent } from "@feedclip/sdk/angular";\n\n@Component({\n  imports: [FeedClipAngularComponent],\n  template: \`<feedclip-widget [config]="config" />\`,\n})\nexport class AppComponent {\n  config = { onSubmit: saveFeedback };\n}`;
+  readonly angularCode = `import { FeedClipAngularLauncherComponent } from "@feedclip/sdk/angular";\n\n@Component({\n  imports: [FeedClipAngularLauncherComponent],\n  template: \`<feedclip-launcher\n    [config]="config"\n    label="Report a problem"\n    position="bottom-right"\n  />\`,\n})\nexport class AppComponent {\n  config = { onSubmit: saveFeedback };\n}`;
   readonly config = {
     locale: "en-US" as const,
     maxDurationMilliSeconds: 60_000,

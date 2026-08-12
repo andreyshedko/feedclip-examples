@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import FeedClip, {
+import {
+  FeedClipLauncher,
   createIndexedDbFeedbackStore,
   type FeedClipLicenseConfig,
 } from "@feedclip/sdk";
@@ -70,19 +71,24 @@ export default function App() {
       </section>
 
       {license ? (
-        <FeedClip
-          config={{
-            locale: "en-US",
-            maxDurationMilliSeconds: 60_000,
-            maxFileSize: 100_000_000,
-            defaultVideoFileExtension: "webm",
-            defaultVideoFileNameStyle: "ISO 8601",
-            license,
-            onLicenseError: setLicenseError,
-            getContext: () => ({ source: "react-pro-stackblitz", plan: "pro" }),
-            onSubmit: saveLocally,
-          }}
-        />
+        <>
+          <DemoProduct />
+          <FeedClipLauncher
+            label="Report a problem"
+            position="bottom-right"
+            config={{
+              locale: "en-US",
+              maxDurationMilliSeconds: 60_000,
+              maxFileSize: 100_000_000,
+              defaultVideoFileExtension: "webm",
+              defaultVideoFileNameStyle: "ISO 8601",
+              license,
+              onLicenseError: setLicenseError,
+              getContext: () => ({ source: "react-pro-stackblitz", plan: "pro" }),
+              onSubmit: saveLocally,
+            }}
+          />
+        </>
       ) : (
         <section className="license-panel" aria-live="polite">
           {licenseError ? (
@@ -108,16 +114,33 @@ function CodeSample() {
         <div><span className="code-kicker">Copy this integration</span><h2 id="code-heading">React · Pro</h2></div>
         <a href="https://www.npmjs.com/package/@feedclip/sdk" target="_blank" rel="noreferrer">SDK docs ↗</a>
       </div>
-      <pre><code>{`import FeedClip from "@feedclip/sdk";
+      <pre><code>{`import { FeedClipLauncher } from "@feedclip/sdk";
 import "@feedclip/sdk/style.css";
 
-<FeedClip
+<FeedClipLauncher
+  label="Report a problem"
+  position="bottom-right"
   config={{
     license,
     onSubmit: saveFeedback,
     getContext: () => ({ issueId }),
   }}
 />`}</code></pre>
+    </section>
+  );
+}
+
+function DemoProduct() {
+  return (
+    <section className="demo-product" aria-label="Example SaaS product">
+      <header className="demo-product-header"><strong>Northstar Billing</strong><span>Workspace settings</span></header>
+      <div className="demo-product-body">
+        <span className="product-kicker">Demo product</span>
+        <h2>Billing overview</h2>
+        <p>Manage your plan, invoices, and payment method.</p>
+        <div className="product-plan"><div><span>Current plan</span><strong>Growth</strong></div><button type="button">Manage plan</button></div>
+      </div>
+      <p className="product-hint">Use “Report a problem” in the bottom-right corner.</p>
     </section>
   );
 }

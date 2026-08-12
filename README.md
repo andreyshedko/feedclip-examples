@@ -4,15 +4,17 @@ Standalone examples for the published
 [`@feedclip/sdk`](https://www.npmjs.com/package/@feedclip/sdk) package.
 
 The repository contains three Free framework integrations plus focused React
-demos for Pro and Cloud. No example exposes a permanent project or license key.
+demos for Pro and Cloud. Each demo places FeedClip behind the same floating
+launcher customers would use inside a SaaS product and shows the corresponding
+copy-paste integration. No example exposes a permanent project or license key.
 
 | Example | Mode | Source | Hosted demo |
 |---|---|---|---|
-| React 19 | Free · local IndexedDB | [`react`](./react) | To be deployed |
-| Vue 3 | Free · local IndexedDB | [`vue`](./vue) | To be deployed |
-| Angular 21 | Free · local IndexedDB | [`angular`](./angular) | To be deployed |
-| React 19 Pro | Pro · self-hosted storage | [`react-pro`](./react-pro) | To be deployed |
-| React 19 Cloud | Cloud · managed storage | [`react-cloud`](./react-cloud) | To be deployed |
+| React 19 | Free · local IndexedDB | [`react`](./react) | [react-demo.feedclip.dev](https://react-demo.feedclip.dev) |
+| Vue 3 | Free · local IndexedDB | [`vue`](./vue) | [vue-demo.feedclip.dev](https://vue-demo.feedclip.dev) |
+| Angular 21 | Free · local IndexedDB | [`angular`](./angular) | [angular-demo.feedclip.dev](https://angular-demo.feedclip.dev) |
+| React 19 Pro | Pro · self-hosted storage | [`react-pro`](./react-pro) | [pro-demo.feedclip.dev](https://pro-demo.feedclip.dev) |
+| React 19 Cloud | Cloud · managed storage | [`react-cloud`](./react-cloud) | [cloud-demo.feedclip.dev](https://cloud-demo.feedclip.dev) |
 
 The Pro and Cloud demos request a short-lived signed demo license. Cloud also
 uses a five-minute scoped upload token and does not call OpenAI in the public
@@ -20,10 +22,9 @@ example.
 
 ## Hosted demos
 
-The production demos should be deployed as five independent Vercel projects,
+The production demos are deployed as five independent Vercel projects,
 each with its Vercel **Root Directory** set to the matching framework folder.
-Every folder contains a `vercel.json` with the build and output settings. Use
-these stable subdomains once the Vercel projects and DNS records are created:
+Every folder contains a `vercel.json` with the build and output settings:
 
 | Example | Domain |
 |---|---|

@@ -46,6 +46,12 @@ const openExample = async (page: Page, url: string): Promise<void> => {
 };
 
 const completeRecording = async (page: Page): Promise<void> => {
+  await expect(page.getByLabel("Example SaaS product")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Record screen" })).toHaveCount(0);
+  const launcher = page.getByRole("button", { name: "Report a problem" });
+  await expect(launcher).toBeVisible();
+  await launcher.click();
+  await expect(page.getByRole("dialog", { name: "Report a problem" })).toBeVisible();
   await page.getByRole("button", { name: "Record screen" }).click();
   await expect(page.getByRole("button", { name: "Stop recording" })).toBeVisible();
   await page.getByRole("button", { name: "Stop recording" }).click();
@@ -94,6 +100,16 @@ for (const example of [
   });
 }
 
+test("React launcher closes with Escape and restores focus", async ({ page }) => {
+  await openExample(page, "http://127.0.0.1:4301");
+  const launcher = page.getByRole("button", { name: "Report a problem" });
+  await launcher.click();
+  await expect(page.getByRole("dialog", { name: "Report a problem" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "Report a problem" })).toHaveCount(0);
+  await expect(launcher).toBeFocused();
+});
+
 test("Pro example loads its temporary license and completes the paid flow", async ({ page }) => {
   const paidLicense = await paidLicensePromise;
   await page.route("https://www.feedclip.dev/api/feedclip/demo-license", (route) =>
@@ -101,9 +117,10 @@ test("Pro example loads its temporary license and completes the paid flow", asyn
   );
   await openExample(page, "http://127.0.0.1:4304");
 
-  await expect(page.getByText("Paid", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Report a problem" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "React · Pro" })).toBeVisible();
   await completeRecording(page);
+  await expect(page.getByText("Paid", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Upload video" }).click();
   await expect(page.getByText("Feedback received")).toBeVisible();
 });
@@ -122,7 +139,7 @@ test("Pro example recovers after the license endpoint fails", async ({ page }) =
     route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(paidLicense) })
   );
   await page.getByRole("button", { name: "Try again" }).click();
-  await expect(page.getByText("Paid", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Report a problem" })).toBeVisible();
 });
 
 test("Cloud example uploads, renders its result, and deletes the submission", async ({ page }) => {
@@ -165,9 +182,10 @@ test("Cloud example uploads, renders its result, and deletes the submission", as
   );
   await openExample(page, "http://127.0.0.1:4305");
   await page.getByRole("checkbox").check();
-  await expect(page.getByText("Paid", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Report a problem" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "React · Cloud" })).toBeVisible();
   await completeRecording(page);
+  await expect(page.getByText("Paid", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Upload video" }).click();
 
   await expect(page.getByText("Sample Cloud issue export", { exact: true }).first()).toBeVisible();
@@ -226,8 +244,9 @@ test("Cloud example reports a failed upload and leaves retry available", async (
   );
   await openExample(page, "http://127.0.0.1:4305");
   await page.getByRole("checkbox").check();
-  await expect(page.getByText("Paid", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Report a problem" })).toBeVisible();
   await completeRecording(page);
+  await expect(page.getByText("Paid", { exact: true })).toBeVisible();
   const upload = page.getByRole("button", { name: "Upload video" });
   await upload.click();
 
